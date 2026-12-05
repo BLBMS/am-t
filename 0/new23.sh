@@ -1,6 +1,6 @@
 #!/bin/bash
 # v.2026-12-05.001
-#    F="new23.sh";cd ~/;rm -f $F;wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$F;chmod +x $F
+#    F="new23.sh";cd ~/;rm -f $F;wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$F;chmod +x $F;~/$F
 
 echo -e "\n\e[93mUpdate Termux\e[0m\n"
 screen -ls | grep -o "[0-9]\+\." | awk "{print }" | xargs -I {} screen -X -S {} quit
