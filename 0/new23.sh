@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-05.001
+# v.2026-12-05.002
 #    F="new23.sh";cd ~/;rm -f $F;wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$F;chmod +x $F;~/$F
 
 echo -e "\n\e[93mUpdate Termux\e[0m\n"
