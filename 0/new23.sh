@@ -27,4 +27,6 @@ bash ~/termux-install.sh
 cp ~/ccminer/ccminer-verus ccminer23
 echo -e "\n\e[92m--Inštalirano--\e[0m\n"
 
+echo -e "\n\e[92mUpdate in Start\e[0m\n"
+bash ~/update.sh
 bash ~/start.sh
