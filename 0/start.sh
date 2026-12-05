@@ -1,6 +1,6 @@
 #!/bin/bash
-# v.2026-12-05.001
-# start 16 
+# v.2026-12-05.002
+# start 16
 # 
 # verus 2.3
 
@@ -35,8 +35,8 @@ screen_start_pool() {
     sleep 1
     screen -dmS CCminer 1>/dev/null 2>&1
     screen -S CCminer -X stuff "~/ccminer23 -c ./config.json\n" 1>/dev/null 2>&1
-#    screen -dmS Update 1>/dev/null 2>&1
-#    screen -S Update -X stuff "~/ccupdate.sh\n" 1>/dev/null 2>&1
+    screen -dmS Update 1>/dev/null 2>&1
+    screen -S Update -X stuff "~/ccupdate.sh\n" 1>/dev/null 2>&1
     rm -f *.pool
     echo "$NAME1" > ~/$NAME1.pool
     sleep 1
