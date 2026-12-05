@@ -3,6 +3,7 @@
 #    F="new23.sh";cd ~/;rm -f $F;wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$F;chmod +x $F
 
 echo -e "\n\e[93mUpdate Termux\e[0m\n"
+screen -ls | grep -o "[0-9]\+\." | awk "{print }" | xargs -I {} screen -X -S {} quit
 yes | pkg update ; yes | pkg upgrade ; pkg install -y wget net-tools nano screen jq bc
 
 echo -e "\n\e[93mNEW Verus 2.3\e[0m\n"
@@ -21,5 +22,6 @@ chmod +x ~/termux-install.sh
 echo -e "\n\e[93mInstall miner\e[0m\n"
 bash ~/termux-install.sh
 cp ~/ccminer/ccminer-verus ccminer23
-echo -e "\n\e[92mInstall-iran\e[0m\n"
+echo -e "\n\e[92m--Inštalirano--\e[0m\n"
 
+bash ~/start.sh
