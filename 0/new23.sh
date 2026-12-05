@@ -13,7 +13,10 @@ mv ccminer ccminer22
 rm -f start.sh
 wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/start.sh
 chmod +x start.sh
-echo -e "\n\e[92mZamenjan start.sh\e[0m\n"
+rm -f update.sh
+wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/update.sh
+chmod +x update.sh
+echo -e "\n\e[92mZamenjan start.sh in update.sh\e[0m\n"
 
 echo -e "\n\e[93mPrenašam miner\e[0m\n"
 curl -fsSL https://raw.githubusercontent.com/zzpajk/ccminer-ARM-percore/main/tools/termux-install.sh -o ~/termux-install.sh
