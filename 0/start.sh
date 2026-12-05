@@ -40,8 +40,8 @@ screen_start_pool() {
     sleep 1
     screen -dmS CCminer 1>/dev/null 2>&1
     screen -S CCminer -X stuff "~/ccminer -c ./config.json\n" 1>/dev/null 2>&1
-    screen -dmS Update 1>/dev/null 2>&1
-    screen -S Update -X stuff "~/ccupdate.sh\n" 1>/dev/null 2>&1
+#    screen -dmS Update 1>/dev/null 2>&1
+#    screen -S Update -X stuff "~/ccupdate.sh\n" 1>/dev/null 2>&1
     rm -f *.pool
     echo "$NAME1" > ~/$NAME1.pool
     sleep 1
