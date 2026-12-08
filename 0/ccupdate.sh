@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-08.001
+# v.2026-12-06.001
 # modified for screen instead of tmux
 # - pool check against config.json (not stale all.pools)
 # - update.list check every 6h (00/06/12/18) + on first tick
