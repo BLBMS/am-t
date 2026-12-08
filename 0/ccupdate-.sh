@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-08.001
+# v.2026-12-06.001
 
 GITHUB="https://raw.githubusercontent.com/BLBMS/am-t/moje/0"
 MAX_DIFF_M=5
