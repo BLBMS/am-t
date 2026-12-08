@@ -1,135 +1,252 @@
 #!/bin/bash
-# v.2026-12-06.001
+# v.2026-12-08.001
+# modified for screen instead of tmux
+# - pool check against config.json (not stale all.pools)
+# - update.list check every 6h (00/06/12/18) + on first tick
+# - safe pool change: rebuild config.json, update all.pools, .pool, restart CCminer
 
-GITHUB="https://raw.githubusercontent.com/BLBMS/am-t/moje/0"
+iter=1
 MAX_DIFF_M=5
-timeout1="1000"; timeout2="500"; timelimit="1000"
+GITHUB="https://raw.githubusercontent.com/BLBMS/am-t/moje/0"
+timeout1="1000"
+timeout2="500"
+timelimit="1000"
 
 ip=$(ifconfig 2>/dev/null | grep -oP 'inet \K[\d.]+(?=\s)' | grep -v '127.0.0.1')
-ime_iz_ww=$(basename ~/*.ww); DELAVEC=${ime_iz_ww%.ww}
+ime_iz_ww=$(basename ~/*.ww 2>/dev/null)
+DELAVEC=${ime_iz_ww%.ww}
 
-# --- prenesi pool.json, izlušči order 1..N, pripravi NEW_POOLS in NEW_ORDERS ---
+# SHA za zaznavo spremembe sebe / start.sh
+SELF_MD5=$(md5sum "$0" 2>/dev/null | awk '{print $1}')
+START_MD5=$(md5sum ~/start.sh 2>/dev/null | awk '{print $1}')
+
+# --- funkcija: združi prelomljene vrstice v hardcopy ---
+merge_log_entries() {
+    awk '
+    BEGIN { buffer = "" }
+    /^\[[0-9]{4}-[0-9]{2}-[0-9]{2}/ {
+        if (buffer != "") print buffer
+        buffer = $0
+        next
+    }
+    {
+        if ($0 ~ /[0-9]+\.[0-9]+ [k]?H\/s/ || $0 ~ /stratum\+tcp:\/\//) {
+            buffer = buffer $0
+        } else {
+            buffer = buffer " " $0
+        }
+    }
+    END { if (buffer != "") print buffer }
+    ' "$1" > "$2"
+}
+
+get_last_share() {
+    grep -E "accepted.*(yes|boooo)[[:space:]]*[\!]?" "$1" | tail -n 1
+}
+
+# --- funkcija: prenesi pool.json, pripravi NEW_POOLS / NEW_ORDERS / NEW_NAME1 ---
 load_pool_json() {
-    rm -f pool.json; wget -q "$GITHUB/pool.json"; [ -f pool.json ] || return 1
-    MAX_ORDER=$(jq -r '.[]|select(.order!="0" and .order!=null)|.order' pool.json | sort -n | tail -1)
-    [ -z "$MAX_ORDER" ] && return 1
-    NEW_POOLS=""; NEW_ORDERS=""; NEW_NAME1=""; USER1=""; PASS1=""
-    for ((i=1; i<=MAX_ORDER; i++)); do
-        NAME=$(jq -r --arg i "$i" '.[]|select(.order==$i)|.name' pool.json | head -1)
-        POOL=$(jq -r --arg i "$i" '.[]|select(.order==$i)|.pool' pool.json | head -1)
-        USER=$(jq -r --arg i "$i" '.[]|select(.order==$i)|.user' pool.json | head -1)
-        PASS=$(jq -r --arg i "$i" '.[]|select(.order==$i)|.pass' pool.json | head -1)
-        [ -z "$NAME" ] && continue
-        HOST=${POOL%:*}
-        NEW_POOLS+="${HOST}"$'\n'
+    rm -f ~/pool.json
+    wget -q "$GITHUB/pool.json" -O ~/pool.json 2>/dev/null
+    [ -s ~/pool.json ] || return 1
+    local max_order
+    max_order=$(jq -r '[.[]|select(.order!="0" and .order!=null)|(.order|tonumber? // 0)]|max' ~/pool.json 2>/dev/null)
+    if [ -z "$max_order" ] || [ "$max_order" = "null" ] || [ "$max_order" -lt 1 ]; then
+        return 1
+    fi
+    NEW_POOLS=""
+    NEW_ORDERS=""
+    NEW_NAME1=""
+    USER1=""
+    PASS1=""
+    local i name pool user pass
+    for ((i=1; i<=max_order; i++)); do
+        name=$(jq -r --argjson i "$i" '.[]|select((.order|tonumber? // -1)==$i)|.name' ~/pool.json 2>/dev/null | head -1)
+        pool=$(jq -r --argjson i "$i" '.[]|select((.order|tonumber? // -1)==$i)|.pool' ~/pool.json 2>/dev/null | head -1)
+        user=$(jq -r --argjson i "$i" '.[]|select((.order|tonumber? // -1)==$i)|.user' ~/pool.json 2>/dev/null | head -1)
+        pass=$(jq -r --argjson i "$i" '.[]|select((.order|tonumber? // -1)==$i)|.pass' ~/pool.json 2>/dev/null | head -1)
+        [ -z "$name" ] && continue
+        NEW_POOLS+="${pool}"$'\n'
         if [ "$i" -eq 1 ]; then
-            NEW_NAME1="$NAME"; USER1="$USER"; PASS1="$PASS"
-            NEW_ORDERS+=$(printf '{"name":"%s","url":"stratum+tcp://%s","timeout":%s,"disabled":0}' "$NAME" "$POOL" "$timeout1")
+            NEW_NAME1="$name"
+            USER1="$user"
+            PASS1="$pass"
+            NEW_ORDERS+=$(printf '{"name":"%s","url":"stratum+tcp://%s","timeout":%s,"disabled":0}' "$name" "$pool" "$timeout1")
         else
-            NEW_ORDERS+=$(printf '{"name":"%s","url":"stratum+tcp://%s","timeout":%s,"time-limit":%s,"disabled":0}' "$NAME" "$POOL" "$timeout2" "$timelimit")
+            NEW_ORDERS+=$(printf '{"name":"%s","url":"stratum+tcp://%s","timeout":%s,"time-limit":%s,"disabled":0}' "$name" "$pool" "$timeout2" "$timelimit")
         fi
-        [ "$i" -lt "$MAX_ORDER" ] && NEW_ORDERS+=","
+        [ "$i" -lt "$max_order" ] && NEW_ORDERS+=","
     done
-    # odstrani trailing newline iz NEW_POOLS
     NEW_POOLS="${NEW_POOLS%$'\n'}"
+    [ -n "$NEW_NAME1" ] || return 1
     return 0
 }
 
-# --- zgradi config.json iz predloge ---
+# --- funkcija: rebuild config.json iz config_orders.json predloge ---
 build_config() {
-    rm -f config_orders.json; wget -q "$GITHUB/config_orders.json"
-    [ -f config_orders.json ] || return 1
-    sed -i "s#ORDERS#$NEW_ORDERS#g; s#USER#$USER1#g; s#DELAVEC#$DELAVEC#g; s#PASS#$PASS1#g" config_orders.json
-    rm -f config.json; jq . config_orders.json > config.json
-    [ -f config.json ]
+    rm -f ~/config_orders.json
+    wget -q "$GITHUB/config_orders.json" -O ~/config_orders.json 2>/dev/null
+    [ -s ~/config_orders.json ] || return 1
+    sed -i "s#ORDERS#$NEW_ORDERS#g; s#USER#$USER1#g; s#DELAVEC#$DELAVEC#g; s#PASS#$PASS1#g" ~/config_orders.json
+    rm -f ~/config.json
+    jq . ~/config_orders.json > ~/config.json 2>/dev/null || return 1
+    [ -s ~/config.json ] && return 0
+    return 1
 }
 
-restart_miner() {
-    screen -S CCminer -X quit 2>/dev/null; sleep 1
-    pkill -9 ccminer 2>/dev/null; sleep 1
+# --- funkcija: restart samo CCminer (Update screen ostane živ) ---
+restart_ccminer_screen() {
+    screen -S CCminer -X quit 2>/dev/null
+    sleep 1
+    pkill -9 ccminer 2>/dev/null
+    sleep 1
     screen -dmS CCminer bash -c "~/ccminer23 -c ~/config.json"
 }
 
-# --- preveri update.list: preimenuj starega, prenesi novega, diff ---
+# --- funkcija: preveri update.list; vrne 0 če spremenjen ---
 check_update_list() {
-    [ -f update.list ] && mv update.list update.old
-    rm -f update.list; wget -q "$GITHUB/update.list"
-    [ -f update.list ] || return 1
-    [ -f update.old ] || { rm -f update.old; return 0; }   # prvič -> naredi update
-    if diff -q update.list update.old >/dev/null 2>&1; then
-        rm -f update.old; return 1                          # enako -> ni update
+    [ -f ~/update.list ] && mv -f ~/update.list ~/update.old
+    rm -f ~/update.list
+    wget -q "$GITHUB/update.list" -O ~/update.list 2>/dev/null
+    if [ ! -s ~/update.list ]; then
+        [ -f ~/update.old ] && mv -f ~/update.old ~/update.list
+        return 1
     fi
-    rm -f update.old; return 0                              # različno -> update
+    if [ ! -f ~/update.old ]; then
+        # prvič – smatramo kot spremenjeno
+        rm -f ~/update.old
+        return 0
+    fi
+    if diff -q ~/update.list ~/update.old >/dev/null 2>&1; then
+        rm -f ~/update.old
+        return 1
+    fi
+    rm -f ~/update.old
+    return 0
 }
 
-# --- glavna zanka ---
-iter=1
+# --- funkcija: zaženi update.sh; nato exec self ali full restart če treba ---
+run_updates() {
+    echo -e "\e[0;94mupdate.list changed -> running update.sh\e[0m"
+    bash ~/update.sh
+    local new_self_md5 new_start_md5
+    new_self_md5=$(md5sum "$0" 2>/dev/null | awk '{print $1}')
+    new_start_md5=$(md5sum ~/start.sh 2>/dev/null | awk '{print $1}')
+    # prioriteta: če se je start.sh spremenil, naredi full restart
+    if [ -n "$new_start_md5" ] && [ "$new_start_md5" != "$START_MD5" ]; then
+        echo -e "\e[0;92mstart.sh updated -> full restart via start.sh\e[0m"
+        nohup bash -c "sleep 2; exec ~/start.sh" </dev/null >/dev/null 2>&1 &
+        exit 0
+    fi
+    # samo ccupdate.sh spremenjen -> re-exec
+    if [ -n "$new_self_md5" ] && [ "$new_self_md5" != "$SELF_MD5" ]; then
+        echo -e "\e[0;92mccupdate.sh updated -> re-exec\e[0m"
+        exec bash "$0"
+    fi
+}
+
+# =====================================================================
 echo -e "\e[96m== $(date '+%Y.%m.%d %H:%M:%S') == ($iter) ==\e[0m"
+
 while true; do
     sleep $((60 - $(date +%s) % 60))
-    MIN=$(date +%M); SEC=$(date +%S); HOUR=$(date +%H)
-    [ "$MIN" != "00" ] || [ "$SEC" -gt 3 ] && { ((iter++)); continue; }
-    echo -e "\e[96m== $(date '+%Y.%m.%d %H:%M:%S') == ($iter) ==\e[0m"
+    current_minute=$(date +%M)
+    current_second=$(date +%S)
+    current_hour=$(date +%H)
 
-    # ===== 1) UPDATE CHECK (vsakih 6 ur) =====
-    if [ "$((10#$HOUR % 6))" -eq 0 ]; then
-        if check_update_list; then
-            echo -e "\e[0;94mUpdate.list changed -> running update.sh\e[0m"
-            bash ~/update.sh
-            # če se je ccupdate.sh spremenil, se re-exec-aj
-            if [ "$(md5sum ~/ccupdate.sh | awk '{print $1}')" != "$SELF_MD5" ]; then
-                echo -e "\e[0;92mccupdate.sh changed -> exec self\e[0m"
-                exec ~/ccupdate.sh
-            fi
-            # če se je start.sh spremenil, zaženi start.sh in izstopi
-            if [ "$(md5sum ~/start.sh | awk '{print $1}')" != "$START_MD5" ]; then
-                echo -e "\e[0;92mstart.sh changed -> restart via start.sh\e[0m"
-                nohup bash -c "sleep 2; ~/start.sh" >/dev/null 2>&1 &
-                exit 0
+    if [[ "$current_minute" == "00" && "$current_second" -le "3" ]]; then
+        echo -e "\e[96m== $(date '+%Y.%m.%d %H:%M:%S') == ($iter) ==\e[0m"
+
+        # ---------- 1) UPDATE.LIST (vsakih 6h ali prvič) ----------
+        if [ "$iter" -eq 1 ] || [ $((10#$current_hour % 6)) -eq 0 ]; then
+            if check_update_list; then
+                run_updates
             fi
         fi
-    fi
 
-    # ===== 2) HEALTH: ccminer teče? =====
-    if ! screen -list | grep -q "CCminer"; then
-        load_pool_json && build_config && { echo "$NEW_POOLS" > ~/all.pools; }
-        restart_miner; ((iter++)); continue
-    fi
-
-    # ===== 3) HASH CHECK (vsako minuto) =====
-    rm -f hardcopy merged_hardcopy
-    screen -S CCminer -X hardcopy -h hardcopy
-    if [ -f hardcopy ]; then
-        awk 'BEGIN{b=""} /^\[[0-9]{4}-/ {if(b!="")print b; b=$0; next} {b=b" "$0} END{if(b!="")print b}' hardcopy > merged_hardcopy
-        last_line=$(grep -E "accepted.*(yes|boooo)" merged_hardcopy | tail -1)
-        if [ -z "$last_line" ]; then
-            echo -e "\e[93mno hash found -> restart\e[0m"
-            restart_miner; ((iter++)); continue
+        # ---------- 2) CCminer screen obstaja? ----------
+        if ! screen -list 2>/dev/null | grep -q "CCminer"; then
+            echo -e "\e[0;91mNo CCminer screen -> full start via start.sh\e[0m"
+            nohup bash -c "sleep 2; exec ~/start.sh" </dev/null >/dev/null 2>&1 &
+            exit 0
         fi
-        FTIME=$(echo "$last_line" | grep -oE '\[[0-9-]+ [0-9:]+\]' | head -1 | tr -d '[]')
-        DIFF=$(( $(date +%s) - $(date -d "$FTIME" +%s 2>/dev/null) ))
-        echo -e "\e[93mfound b4: \e[92m$((DIFF/3600))\e[93m h \e[92m$(((DIFF%3600)/60))\e[93m m\e[92m $((DIFF%60))\e[93m s\e[0m"
-        if [ $((MAX_DIFF_M*60)) -lt "$DIFF" ]; then
-            echo -e "\e[93mhash timeout -> restart\e[0m"
-            restart_miner; ((iter++)); continue
-        fi
-    fi
 
-    # ===== 4) POOL CHECK (vsako uro) =====
-    if load_pool_json; then
-        CURRENT=$(cat ~/all.pools 2>/dev/null)
-        if [ "$CURRENT" != "$NEW_POOLS" ]; then
-            echo -e "\e[0;93mPOOL CHANGE:\e[0m"
-            diff <(echo "$CURRENT") <(echo "$NEW_POOLS") | sed 's/^/    /'
-            if build_config; then
-                echo "$NEW_POOLS" > ~/all.pools
-                echo -e "\e[0;92mRestarting on new pool: $NEW_NAME1\e[0m"
-                restart_miner
+        # ---------- 3) config.json sanity ----------
+        if [ ! -f ~/config.json ] || [ ! -s ~/config.json ]; then
+            echo -e "\e[0;91mconfig.json missing -> full start via start.sh\e[0m"
+            nohup bash -c "sleep 2; exec ~/start.sh" </dev/null >/dev/null 2>&1 &
+            exit 0
+        fi
+
+        # ---------- 4) HASH check ----------
+        hardcopy="$HOME/screen_hardcopy"
+        merged_hardcopy="$HOME/merged_screen_hardcopy"
+        rm -f "$hardcopy" "$merged_hardcopy"
+        screen -S CCminer -X hardcopy -h "$hardcopy" 2>/dev/null
+
+        if [ -f "$hardcopy" ]; then
+            merge_log_entries "$hardcopy" "$merged_hardcopy"
+            last_line=$(get_last_share "$merged_hardcopy")
+            if [[ -z "$last_line" ]]; then
+                echo -e "\e[93mno hash found -> restart\e[0m"
+                restart_ccminer_screen
+                ((iter++))
+                continue
+            fi
+            hash_rate=$(echo "$last_line" | grep -oE '[0-9]+[0-9]*\.[0-9]+[[:space:]]*[k]?H/s' | head -n 1 | tr -d ' ')
+            if [[ $hash_rate == *"kH/s"* ]]; then
+                MHS=$(echo "$hash_rate" | awk '{print $1/1000}')
+            elif [[ -n "$hash_rate" ]]; then
+                MHS=$(echo "$hash_rate" | awk '{print $1/1000000}')
+            fi
+            FTIME=$(echo "$last_line" | grep -oE '\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\]' | head -n 1 | tr -d '[]')
+            if [[ -n "$FTIME" ]]; then
+                FTIME_TIMESTAMP=$(date -d "$FTIME" +"%s" 2>/dev/null)
+                if [[ -n "$FTIME_TIMESTAMP" ]]; then
+                    CURRENT_TIMESTAMP=$(date +"%s")
+                    DIFF=$((CURRENT_TIMESTAMP - FTIME_TIMESTAMP))
+                    DIFF_H=$((DIFF / 3600))
+                    DIFF_M=$(( (DIFF % 3600) / 60 ))
+                    DIFF_S=$((DIFF % 60))
+                    echo -e "\e[93mcurrent MHS:\e[92m ${MHS} \e[93mfound b4: \e[92m${DIFF_H}\e[93m h \e[92m${DIFF_M}\e[93m m\e[92m ${DIFF_S}\e[93m s\e[0m"
+                    MAX_DIFF=$(( MAX_DIFF_M * 60 ))
+                    if [ "$MAX_DIFF" -lt "$DIFF" ]; then
+                        echo -e "\e[93mhash time limit exceeded: \e[91m$((DIFF / 60))\e[93m > \e[92m$MAX_DIFF_M\e[0m"
+                        restart_ccminer_screen
+                        ((iter++))
+                        continue
+                    fi
+                fi
+            fi
+        fi
+
+        # ---------- 5) POOL check ----------
+        if load_pool_json; then
+            CURRENT_POOLS=$(jq -r '.pools[].url' ~/config.json 2>/dev/null | sed 's#^stratum+tcp://##')
+            if [ "$CURRENT_POOLS" != "$NEW_POOLS" ]; then
+                echo -e "\e[0;93mPOOL CHANGE detected\e[0m"
+                echo -e "\e[0;93m  current:\e[0m"
+                echo "$CURRENT_POOLS" | sed 's/^/    /'
+                echo -e "\e[0;93m  new:\e[0m"
+                echo "$NEW_POOLS" | sed 's/^/    /'
+                if build_config; then
+                    # all.pools – host-only (kompatibilno s start.sh)
+                    echo "$NEW_POOLS" | sed 's/:.*//' > ~/all.pools
+                    # .pool marker, da start.sh ne restartа po nepotrebnem
+                    rm -f ~/*.pool
+                    echo "$NEW_NAME1" > ~/"$NEW_NAME1.pool"
+                    echo -e "\e[0;92mRestarting on new pool: $NEW_NAME1\e[0m"
+                    restart_ccminer_screen
+                else
+                    echo -e "\e[0;91mconfig build failed - keeping current setup\e[0m"
+                fi
+            else
+                echo -e "\e[93mpool unchanged: \e[92m$NEW_NAME1\e[0m"
             fi
         else
-            echo -e "\e[93mpool unchanged: $NEW_NAME1\e[0m"
+            echo -e "\e[0;91mFailed to load pool.json - skip pool check\e[0m"
         fi
-    fi
 
+    fi
     ((iter++))
 done
