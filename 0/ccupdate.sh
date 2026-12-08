@@ -1,7 +1,8 @@
 #!/bin/bash
-# v.2026-12-06.001
+# v.2026-12-06.002
 # modified for screen instead of tmux
-# - pool check against config.json (not stale all.pools)
+# - pool check against config.json (authoritative, not stale all.pools)
+# - pool comparison uses NAME + HOST:PORT (distinguishes FR vs FR_SOLO)
 # - update.list check every 6h (00/06/12/18) + on first tick
 # - safe pool change: rebuild config.json, update all.pools, .pool, restart CCminer
 
@@ -16,11 +17,10 @@ ip=$(ifconfig 2>/dev/null | grep -oP 'inet \K[\d.]+(?=\s)' | grep -v '127.0.0.1'
 ime_iz_ww=$(basename ~/*.ww 2>/dev/null)
 DELAVEC=${ime_iz_ww%.ww}
 
-# SHA za zaznavo spremembe sebe / start.sh
 SELF_MD5=$(md5sum "$0" 2>/dev/null | awk '{print $1}')
 START_MD5=$(md5sum ~/start.sh 2>/dev/null | awk '{print $1}')
 
-# --- funkcija: združi prelomljene vrstice v hardcopy ---
+# --- združi prelomljene vrstice v hardcopy ---
 merge_log_entries() {
     awk '
     BEGIN { buffer = "" }
@@ -44,7 +44,7 @@ get_last_share() {
     grep -E "accepted.*(yes|boooo)[[:space:]]*[\!]?" "$1" | tail -n 1
 }
 
-# --- funkcija: prenesi pool.json, pripravi NEW_POOLS / NEW_ORDERS / NEW_NAME1 ---
+# --- prenesi pool.json; pripravi NEW_POOLS (name host:port), NEW_ORDERS, NEW_NAME1 ---
 load_pool_json() {
     rm -f ~/pool.json
     wget -q "$GITHUB/pool.json" -O ~/pool.json 2>/dev/null
@@ -66,7 +66,8 @@ load_pool_json() {
         user=$(jq -r --argjson i "$i" '.[]|select((.order|tonumber? // -1)==$i)|.user' ~/pool.json 2>/dev/null | head -1)
         pass=$(jq -r --argjson i "$i" '.[]|select((.order|tonumber? // -1)==$i)|.pass' ~/pool.json 2>/dev/null | head -1)
         [ -z "$name" ] && continue
-        NEW_POOLS+="${pool}"$'\n'
+        # NEW_POOLS: "name host:port" (distinguishes FR vs FR_SOLO)
+        NEW_POOLS+="${name} ${pool}"$'\n'
         if [ "$i" -eq 1 ]; then
             NEW_NAME1="$name"
             USER1="$user"
@@ -82,7 +83,7 @@ load_pool_json() {
     return 0
 }
 
-# --- funkcija: rebuild config.json iz config_orders.json predloge ---
+# --- rebuild config.json iz config_orders.json predloge ---
 build_config() {
     rm -f ~/config_orders.json
     wget -q "$GITHUB/config_orders.json" -O ~/config_orders.json 2>/dev/null
@@ -94,7 +95,6 @@ build_config() {
     return 1
 }
 
-# --- funkcija: restart samo CCminer (Update screen ostane živ) ---
 restart_ccminer_screen() {
     screen -S CCminer -X quit 2>/dev/null
     sleep 1
@@ -103,7 +103,6 @@ restart_ccminer_screen() {
     screen -dmS CCminer bash -c "~/ccminer23 -c ~/config.json"
 }
 
-# --- funkcija: preveri update.list; vrne 0 če spremenjen ---
 check_update_list() {
     [ -f ~/update.list ] && mv -f ~/update.list ~/update.old
     rm -f ~/update.list
@@ -113,7 +112,6 @@ check_update_list() {
         return 1
     fi
     if [ ! -f ~/update.old ]; then
-        # prvič – smatramo kot spremenjeno
         rm -f ~/update.old
         return 0
     fi
@@ -125,20 +123,17 @@ check_update_list() {
     return 0
 }
 
-# --- funkcija: zaženi update.sh; nato exec self ali full restart če treba ---
 run_updates() {
     echo -e "\e[0;94mupdate.list changed -> running update.sh\e[0m"
     bash ~/update.sh
     local new_self_md5 new_start_md5
     new_self_md5=$(md5sum "$0" 2>/dev/null | awk '{print $1}')
     new_start_md5=$(md5sum ~/start.sh 2>/dev/null | awk '{print $1}')
-    # prioriteta: če se je start.sh spremenil, naredi full restart
     if [ -n "$new_start_md5" ] && [ "$new_start_md5" != "$START_MD5" ]; then
         echo -e "\e[0;92mstart.sh updated -> full restart via start.sh\e[0m"
         nohup bash -c "sleep 2; exec ~/start.sh" </dev/null >/dev/null 2>&1 &
         exit 0
     fi
-    # samo ccupdate.sh spremenjen -> re-exec
     if [ -n "$new_self_md5" ] && [ "$new_self_md5" != "$SELF_MD5" ]; then
         echo -e "\e[0;92mccupdate.sh updated -> re-exec\e[0m"
         exec bash "$0"
@@ -220,9 +215,10 @@ while true; do
             fi
         fi
 
-        # ---------- 5) POOL check ----------
+        # ---------- 5) POOL check (name + host:port) ----------
         if load_pool_json; then
-            CURRENT_POOLS=$(jq -r '.pools[].url' ~/config.json 2>/dev/null | sed 's#^stratum+tcp://##')
+            # CURRENT: iz config.json (authoritative) v obliki "name host:port"
+            CURRENT_POOLS=$(jq -r '.pools[] | "\(.name) \(.url | sub("stratum\\+tcp://"; ""))"' ~/config.json 2>/dev/null)
             if [ "$CURRENT_POOLS" != "$NEW_POOLS" ]; then
                 echo -e "\e[0;93mPOOL CHANGE detected\e[0m"
                 echo -e "\e[0;93m  current:\e[0m"
@@ -230,9 +226,9 @@ while true; do
                 echo -e "\e[0;93m  new:\e[0m"
                 echo "$NEW_POOLS" | sed 's/^/    /'
                 if build_config; then
-                    # all.pools – host-only (kompatibilno s start.sh)
-                    echo "$NEW_POOLS" | sed 's/:.*//' > ~/all.pools
-                    # .pool marker, da start.sh ne restartа po nepotrebnem
+                    # all.pools: "name host:port" — berljiv log z dejanskimi podatki
+                    echo "$NEW_POOLS" > ~/all.pools
+                    # .pool marker z imenom order-1 poola
                     rm -f ~/*.pool
                     echo "$NEW_NAME1" > ~/"$NEW_NAME1.pool"
                     echo -e "\e[0;92mRestarting on new pool: $NEW_NAME1\e[0m"
