@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-07
+# v.2026-12-08
 # modified for screen instead of tmux
 # - pool check against config.json (authoritative, not stale all.pools)
 # - pool comparison uses NAME + HOST:PORT (distinguishes FR vs FR_SOLO)
