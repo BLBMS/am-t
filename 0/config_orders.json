@@ -5,8 +5,8 @@ ORDERS
   "user": "USER",
   "pass": "PASS",
   "algo": "verus",
-  "threads": 8,
-  "cpu-priority": 1,
+  "threads": THREADS,
+  "cpu-priority": PRIORITY,
   "retry-pause": 5,
   "api-allow": "192.168.100.0/22",
   "api-bind": "0.0.0.0:4068"
