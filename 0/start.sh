@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-07
+# v.2026-12-08
 # start 18
 # verus 2.3
 #threads & priority
