@@ -12,6 +12,7 @@
   alias ut='~/update_termux.sh'
   alias uu='yes | pkg update ; yes | pkg upgrade ; pkg install -y wget net-tools nano screen jq bc'
   alias ch='~/curr_hash.sh'
+  alias n='nano'
   alias sb='source .bashrc'
   alias nb='nano .bashrc'
   alias cj='nano config.json'
@@ -26,5 +27,5 @@
   alias CH='ch'
   alias UU='uu'
   alias UT='ut'
-  alias n='nano'
+  alias hh='alias'
   
