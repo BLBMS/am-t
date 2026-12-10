@@ -1,17 +1,15 @@
 #!/bin/bash
 # v.2026-12-10
+
 # posodobi datoteko update.list
 github="https://raw.githubusercontent.com/BLBMS/am-t/moje/0"
 rm -f update.list
-#wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/update.list
 wget -q "$github/update.list"
 UPDATE_LIST="update.list"
 need_restart=0
 
 # Preberi update.list in preveri vsako datoteko
 while IFS=' ' read -r file new_date; do
-    #echo -e "\e[0;96m--file    : $file--\e[0m"
-    #echo -e "\e[0;96m--new_date: $new_date--\e[0m"
     if [ -f "$file" ]; then # če obstaja
         # Preveri, če je datum v drugi vrstici
         current_date=$(sed -n '2p' "$file" | grep -oP '(?<=# v\.)\d{4}-\d{2}-\d{2}')
