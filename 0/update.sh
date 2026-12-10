@@ -67,7 +67,7 @@ while IFS=' ' read -r file new_date; do
     if [[ "$file" == *.sh ]]; then
         chmod +x "$file"
     fi
-
+done < "$UPDATE_LIST"
 
 if [[ "$need_restart" == 1 ]]; then
     screen -ls | grep -o "[0-9]\+\." | awk "{print }" | xargs -I {} screen -X -S {} quit
@@ -78,18 +78,7 @@ if [[ "$need_restart" == 1 ]]; then
     exit 0
 fi
 
-done < "$UPDATE_LIST"
-
-exit 0
-
-file=".bashrc"
-if [ -f "$file" ]; then
-    echo "1111111"
-else
-    echo "2222222"
+if [[ "$need_restart" == 2 ]]; then
+        bash ~/bashrc.sh
+    exit 0
 fi
-
-
-
-
-    
