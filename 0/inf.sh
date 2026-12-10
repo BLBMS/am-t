@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2025-11-04
+# v.2026-12-09
 # by blbMS
 
 ifconfig_out=$(ifconfig)
