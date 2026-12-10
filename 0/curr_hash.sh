@@ -1,11 +1,12 @@
 #!/bin/bash
-# v.2026-12-09
-# quick status: pool, hashrate (last share + Summary), share count, age
+# v.2026-12-10.006
+# quick status: pool, hashrate, share count, age
+# - FAST hardcopy capture: plain first (~0.6s), then -h (~1s)
+# - Update screen: kill all existing before creating one
 
 cd "${HOME}" || { echo -e "\e[91mcannot cd to HOME\e[0m"; exit 1; }
 
 restart_screen() {
-    # ohrani obstoječi .pool marker (prej je pisal prazen $NAME1)
     local existing_pool=""
     if ls ~/*.pool >/dev/null 2>&1; then
         existing_pool=$(basename ~/*.pool)
@@ -35,7 +36,8 @@ restart_screen() {
     screen -dmS CCminer 1>/dev/null 2>&1
     screen -S CCminer -X stuff "~/ccminer23 -c ./config.json\n" 1>/dev/null 2>&1
     screen -dmS Update 1>/dev/null 2>&1
-    screen -S Update -X stuff "~/ccupdate.sh\n" 1>/dev/null 2>&1
+    sleep 0.3
+    screen -S Update -X stuff "~/ccupdate.sh; exit\n" 1>/dev/null 2>&1
     rm -f ~/*.pool
     [ -n "$existing_pool" ] && echo "$existing_pool" > ~/"${existing_pool}.pool"
     sleep 1
@@ -65,13 +67,12 @@ get_last_share() {
     grep -E "accepted.*(yes|boooo)[[:space:]]*[\!]?" "$1" | tail -n 1
 }
 
-# iz vrstice izlušči hashrate; izpiše surov niz (npr. "4621.70 kH/s") in v MH/s
 extract_hashrate() {
     local line="$1"
-    local raw mhs
+    local raw mhs num
     raw=$(echo "$line" | grep -oE '[0-9]+(\.[0-9]+)?[[:space:]]*[kKMGT]?H/s' | head -1 | tr -d ' ')
     [ -z "$raw" ] && { echo ""; return; }
-    local num=${raw%%[kKMGT]*H/s}
+    num=${raw%%[kKMGT]*H/s}
     case "$raw" in
         *kH/s) mhs=$(awk -v n="$num" 'BEGIN{printf "%.5f", n/1000}') ;;
         *MH/s) mhs=$(awk -v n="$num" 'BEGIN{printf "%.5f", n}') ;;
@@ -83,39 +84,89 @@ extract_hashrate() {
     echo "${mhs}|${raw}"
 }
 
+show_pool() {
+    local pool=""
+    if ls ~/*.pool >/dev/null 2>&1; then
+        pool=$(basename ~/*.pool)
+        pool=${pool%.pool}
+    fi
+    if [ -z "$pool" ] && [ -s ~/config.json ]; then
+        pool=$(jq -r '.pools[0].name // ""' ~/config.json 2>/dev/null)
+    fi
+    echo "$pool"
+}
+
+# FAST hardcopy: plain first (~0.6s), then -h (~1s), max ~1.6s total
+capture_hardcopy() {
+    local dest="$1"
+    local tmpfile i
+
+    # attempt 1: plain hardcopy (current view, fast)
+    for i in 1 2 3; do
+        tmpfile="$HOME/.hc_a$$_${i}_$RANDOM.tmp"
+        rm -f "$tmpfile"
+        screen -S CCminer -X hardcopy "$tmpfile" 2>/dev/null
+        sleep 0.2
+        if [ -s "$tmpfile" ]; then
+            mv -f "$tmpfile" "$dest"
+            return 0
+        fi
+        rm -f "$tmpfile"
+    done
+
+    # attempt 2: hardcopy -h (scrollback)
+    for i in 1 2; do
+        tmpfile="$HOME/.hc_b$$_${i}_$RANDOM.tmp"
+        rm -f "$tmpfile"
+        screen -S CCminer -X hardcopy -h "$tmpfile" 2>/dev/null
+        sleep 0.5
+        if [ -s "$tmpfile" ]; then
+            mv -f "$tmpfile" "$dest"
+            return 0
+        fi
+        rm -f "$tmpfile"
+    done
+
+    return 1
+}
+
+# =====================================================================
+# 1) CCminer running?
+if ! screen -list 2>/dev/null | grep -q "CCminer" || ! pgrep -f "ccminer" >/dev/null 2>&1; then
+    echo -e "\e[91mNo WORKING ccminer -> restart\e[0m"
+    restart_screen
 fi
+
+# 2) ccupdate.sh running? Kill all Update screens before creating one
 if ! pgrep -f "ccupdate.sh" >/dev/null 2>&1; then
     echo -e "\e[93mNo WORKING ccupdate -> restarting Update screen\e[0m"
-    # pobij vse obstoječe Update seje (tudi "mrtve pri promptu")
     screen -ls 2>/dev/null | grep -oP '^\s*\K[0-9]+(?=\.Update)' | xargs -I {} screen -X -S {} quit 2>/dev/null
     sleep 1
     screen -wipe 1>/dev/null 2>&1
-    # ustvari svežo in poženi ccupdate.sh
     screen -dmS Update 1>/dev/null 2>&1
-    screen -S Update -X stuff "~/ccupdate.sh\n" 1>/dev/null 2>&1
+    sleep 0.3
+    screen -S Update -X stuff "~/ccupdate.sh; exit\n" 1>/dev/null 2>&1
 fi
 
-# 2) zajemi izhod CCminer
+# 3) capture CCminer output
 hardcopy="$HOME/screen_hardcopy"
 merged_hardcopy="$HOME/merged_screen_hardcopy"
 rm -f "$hardcopy" "$merged_hardcopy"
-screen -S CCminer -X hardcopy -h "$hardcopy" 2>/dev/null
-
-if [ ! -f "$hardcopy" ] || [ ! -s "$hardcopy" ]; then
+if ! capture_hardcopy "$hardcopy"; then
     echo -e "\e[93mEmpty CCminer output - wait a moment\e[0m"
     exit 0
 fi
-
 merge_log_entries "$hardcopy" "$merged_hardcopy"
 
-# 3) pool
+# 4) pool
 pool_name=$(show_pool)
 if [ -n "$pool_name" ]; then
     printf '\e[93mPool       :\e[92m %s\e[0m\n' "$pool_name"
 else
     echo -e "\e[93mPool       :\e[91m unknown\e[0m"
 fi
-# 4) zadnji sprejeti share
+
+# 5) last share / summary / start time
 last_line=$(get_last_share "$merged_hardcopy")
 if [[ -n "$last_line" ]]; then
     hr=$(extract_hashrate "$last_line")
@@ -135,7 +186,6 @@ if [[ -n "$last_line" ]]; then
         fi
     fi
 else
-    # 5) še ni share-a – pokaži Summary in čas zagona
     summary_line=$(grep -E "Summary:.*H/s" "$merged_hardcopy" | tail -1)
     if [[ -n "$summary_line" ]]; then
         hr=$(extract_hashrate "$summary_line")
