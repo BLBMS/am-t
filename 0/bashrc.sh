@@ -1,6 +1,6 @@
 #!/bin/bash
-# v2026-12-10
-#   POP="12";cd ~/;rm -f pop$POP.sh;wget -q https://raw.githubusercontent.com/BLBMS/am-t/moje/0/pop$POP.sh;chmod +x pop$POP.sh;./pop$POP.sh
+# v.2026-12-10
+#   F="bashrc";cd ~/;rm -f $F.sh;wget -q https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$F.sh;chmod +x $F.sh;./$F.sh
 
 # briše Welcome to Termux!
 if [ -f /data/data/com.termux/files/usr/etc/motd ]; then
@@ -27,17 +27,16 @@ phone_ip="${last_digit_zzz}.${yyy}"
 echo -e "\nIP   = \e[92m$ip_line\e[0m"
 echo -e "\nIP ID= \e[92m$phone_ip\e[0m"
 
-PS1_old="$PS1"
-# na novo nastavim .bashrc
-
+# na novo nastavi .bashrc  ---------------------------------------------------------
 cd ~/
-# briše cel ~/.bashrc  ---------------------------------------------------------
-MYGIT="https://raw.githubusercontent.com/BLBMS/am-t/moje/0"
 F="bashrc.tmp"
-wget -O "$HOME/$F" -q "$MYGIT/$F" # && chmod +x "$HOME/$F"
+wget -q https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$F
+rm -f .bashrc
 mv $F .bashrc
 sed -i "s|DELAVEC|$delavec|g" ~/.bashrc
 sed -i "s|IPIPIP|$phone_ip|g" ~/.bashrc
 # konec .bashrc  ---------------------------------------------------------
 
 echo "all done"
+
+source .bashrc
