@@ -6,5 +6,5 @@ set-ssh.sh  2025-04-08
 bashrc.sh  2026-12-10
 inf.sh  2025-04-08
 load.sh  2025-04-13
-update.sh  2026-12-05
+update.sh  2026-12-10
 update_termux.sh  2024-10-31
