@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-10.006
+# v.2026-12-09
 # quick status: pool, hashrate, share count, age
 # - FAST hardcopy capture: plain first (~0.6s), then -h (~1s)
 # - Update screen: kill all existing before creating one
