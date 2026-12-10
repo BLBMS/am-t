@@ -18,7 +18,7 @@ while IFS=' ' read -r file new_date; do
 
         if [ -z "$current_date" ]; then
             # Če ni datuma v drugi vrstici, posodobi datoteko
-            echo -e "\e[0;94mUpdating \e[0;92m$file \e[0;94m- no date found in file.\e[0m"
+            echo -e "\e[0;92m$file \e[0;95mUpdating - no date found in file.\e[0m"
             rm -f "$file"
             wget -q "$github/$file"
             if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
@@ -30,7 +30,7 @@ while IFS=' ' read -r file new_date; do
         else
             # Primerjaj datuma
             if [[ "$new_date" > "$current_date" ]]; then
-                echo -e "\e[0;94mUpdating \e[0;92m$file \e[0;94m- to new version.\e[0m"
+                echo -e "\e[0;92m$file \e[0;94mUpdating to new version.\e[0m"
                 rm -f "$file"
                 wget -q "$github/$file"
                 if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
@@ -40,7 +40,7 @@ while IFS=' ' read -r file new_date; do
                     need_restart=2
                 fi
             elif [[ "$new_date" < "$current_date" ]]; then
-                echo -e "\e[0;91mDOWNGRADING \e[0;93m$file \e[0;91m- to OLD version.\e[0m"
+                echo -e "\e[0;93m$file \e[0;91mDOWNGRADING to OLD version.\e[0m"
                 rm -f "$file"
                 wget -q "$github/$file"
                 if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
@@ -50,11 +50,11 @@ while IFS=' ' read -r file new_date; do
                     need_restart=2
                 fi
             else
-                echo -e "\e[0;92m$file \e[0;93mis up to date.\e[0m"
+                echo -e "\e[0;93m$file \e[0;90mis up to date.\e[0m"
             fi
         fi
     else
-        echo -e "\e[0;91mDownloading \e[0;92m$file \e[0;91m- not exist.\e[0m"
+        echo -e "\e[0;92m$file \e[0;93mDownloading - not exist.\e[0m"
         wget -q "$github/$file"
 
         if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
@@ -70,6 +70,7 @@ while IFS=' ' read -r file new_date; do
 done < "$UPDATE_LIST"
 
 if [[ "$need_restart" == 1 ]]; then
+    echo -e "\e[0;92mRESTART MINER\e[0m"
     screen -ls | grep -o "[0-9]\+\." | awk "{print }" | xargs -I {} screen -X -S {} quit
     if (screen -list | grep -q -i "ccminer\|Update") then
         killall ccminer;killall screen
@@ -79,6 +80,7 @@ if [[ "$need_restart" == 1 ]]; then
 fi
 
 if [[ "$need_restart" == 2 ]]; then
+echo -e "\e[0;92mNEW .bashrc\e[0m"
         bash ~/bashrc.sh
     exit 0
 fi
