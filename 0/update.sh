@@ -80,4 +80,5 @@ fi
 if [[ "$need_restart" == 2 ]]; then
     echo -e "\e[0;92mNEW .bashrc\e[0m"
     bash ~/bashrc.sh
+    source .bashrc
 fi
