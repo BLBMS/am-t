@@ -80,7 +80,6 @@ if [[ "$need_restart" == 1 ]]; then
 fi
 
 if [[ "$need_restart" == 2 ]]; then
-echo -e "\e[0;92mNEW .bashrc\e[0m"
-        bash ~/bashrc.sh
-    exit 0
+    echo -e "\e[0;92mNEW .bashrc\e[0m"
+    bash ~/bashrc.sh
 fi
