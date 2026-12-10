@@ -14,7 +14,7 @@ timeout2="500"
 timelimit="1000"
 
 ip=$(ifconfig 2>/dev/null | grep -oP 'inet \K[\d.]+(?=\s)' | grep -v '127.0.0.1')
-ime_iz_ww=$(basename ~/*.ww 2>/dev/null)
+ime_iz_ww=$(basename ~/*.ww 2>/dev/null)e
 DELAVEC=${ime_iz_ww%.ww}
 
 SELF_MD5=$(md5sum "$0" 2>/dev/null | awk '{print $1}')
