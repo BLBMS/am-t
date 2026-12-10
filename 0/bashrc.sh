@@ -38,5 +38,3 @@ sed -i "s|IPIPIP|$phone_ip|g" ~/.bashrc
 # konec .bashrc  ---------------------------------------------------------
 
 echo "all done"
-
-source .bashrc
