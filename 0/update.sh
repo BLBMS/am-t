@@ -24,7 +24,7 @@ while IFS=' ' read -r file new_date; do
             if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
                 need_restart=1
             fi
-            if [[ "$file" == "bashrc.tmp" ]]; then
+            if [[ "$file" == "bashrc.sh" ]]; then
                 need_restart=2
             fi
         else
@@ -36,7 +36,7 @@ while IFS=' ' read -r file new_date; do
                 if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
                     need_restart=1
                 fi
-                if [[ "$file" == "bashrc.tmp" ]]; then
+                if [[ "$file" == "bashrc.sh" ]]; then
                     need_restart=2
                 fi
             elif [[ "$new_date" < "$current_date" ]]; then
@@ -46,7 +46,7 @@ while IFS=' ' read -r file new_date; do
                 if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
                     need_restart=1
                 fi
-                if [[ "$file" == "bashrc.tmp" ]]; then
+                if [[ "$file" == "bashrc.sh" ]]; then
                     need_restart=2
                 fi
             else
@@ -60,7 +60,7 @@ while IFS=' ' read -r file new_date; do
         if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
                 need_restart=1
         fi
-        if [[ "$file" == "bashrc.tmp" ]]; then
+        if [[ "$file" == "bashrc.sh" ]]; then
                 need_restart=2
         fi
     fi
