@@ -67,6 +67,8 @@ while IFS=' ' read -r file new_date; do
     fi
 done < "$UPDATE_LIST"
 
+echo -e "\e[0;92mneed_restart=$need_restart\e[0m"
+
 if [[ "$need_restart" == 1 ]]; then
     echo -e "\e[0;92mRESTART MINER\e[0m"
     screen -ls | grep -o "[0-9]\+\." | awk "{print }" | xargs -I {} screen -X -S {} quit
@@ -80,5 +82,5 @@ fi
 if [[ "$need_restart" == 2 ]]; then
     echo -e "\e[0;92mNEW .bashrc\e[0m"
     bash ~/bashrc.sh
-    source .bashrc
+    bash ~/.bashrc
 fi
