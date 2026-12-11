@@ -26,7 +26,7 @@ while IFS=' ' read -r file new_date; do
                 need_restart_bashrc=1
             fi
         else
-            # Primerjaj datuma
+            # Primerjaj datumae
             if [[ "$new_date" > "$current_date" ]]; then
                 echo -e "\e[0;92m$file \e[0;94mUpdating to new version.\e[0m"
                 rm -f "$file"
@@ -83,7 +83,5 @@ fi
 if [[ "$need_restart_bashrc" == 1 ]]; then
     echo -e "\e[0;92m\nNEW .bashrc\e[0m"
     bash ~/bashrc.sh
-    bash ~/.bashrc
+#    bash ~/.bashrc    # NE DELA ZA VSE LUPINE
 fi
-
-echo "---"
