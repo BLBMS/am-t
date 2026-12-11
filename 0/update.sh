@@ -20,10 +20,10 @@ while IFS=' ' read -r file new_date; do
             rm -f "$file"
             wget -q "$github/$file"
             if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
-                need_restart=1
+                need_restart_miner=1
             fi
             if [[ "$file" == "bashrc.sh" ]]; then
-                need_restart=2
+                need_restart_bashrc=1
             fi
         else
             # Primerjaj datuma
@@ -32,20 +32,20 @@ while IFS=' ' read -r file new_date; do
                 rm -f "$file"
                 wget -q "$github/$file"
                 if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
-                    need_restart=1
+                    need_restart_miner=1
                 fi
                 if [[ "$file" == "bashrc.sh" ]]; then
-                    need_restart=2
+                    need_restart_bashrc=1
                 fi
             elif [[ "$new_date" < "$current_date" ]]; then
                 echo -e "\e[0;93m$file \e[0;91mDOWNGRADING to OLD version.\e[0m"
                 rm -f "$file"
                 wget -q "$github/$file"
                 if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
-                    need_restart=1
+                    need_restart_miner=1
                 fi
                 if [[ "$file" == "bashrc.sh" ]]; then
-                    need_restart=2
+                    need_restart_bashrc=1
                 fi
             else
                 echo -e "\e[0;93m$file \e[0;90mis up to date.\e[0m"
@@ -56,10 +56,10 @@ while IFS=' ' read -r file new_date; do
         wget -q "$github/$file"
 
         if [[ "$file" == "start.sh" || "$file" == "ccupdate.sh" ]]; then
-                need_restart=1
+                need_restart_miner=1
         fi
         if [[ "$file" == "bashrc.sh" ]]; then
-                need_restart=2
+                need_restart_bashrc=1
         fi
     fi
     if [[ "$file" == *.sh ]]; then
@@ -67,20 +67,23 @@ while IFS=' ' read -r file new_date; do
     fi
 done < "$UPDATE_LIST"
 
-echo -e "\e[0;92mneed_restart=$need_restart\e[0m"
+echo -e "\e[0;96m\nneed_restart=$need_restart\e[0m"
 
-if [[ "$need_restart" == 1 ]]; then
-    echo -e "\e[0;92mRESTART MINER\e[0m"
+if [[ "$need_restart_miner" == 1 ]]; then
+    echo -e "\e[0;92m\nRESTART MINER\e[0m"
     screen -ls | grep -o "[0-9]\+\." | awk "{print }" | xargs -I {} screen -X -S {} quit
-    if (screen -list | grep -q -i "ccminer\|Update") then
-        killall ccminer;killall screen
+    if (screen -list | grep -q -i "ccminer\|Update"); then
+        killall ccminer
+        killall ccupdate
+        killall screen
     fi
     bash ~/start.sh
-    exit 0
 fi
 
-if [[ "$need_restart" == 2 ]]; then
-    echo -e "\e[0;92mNEW .bashrc\e[0m"
+if [[ "$need_restart_bashrc" == 1 ]]; then
+    echo -e "\e[0;92m\nNEW .bashrc\e[0m"
     bash ~/bashrc.sh
     bash ~/.bashrc
 fi
+
+echo "---"
