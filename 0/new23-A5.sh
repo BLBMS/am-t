@@ -1,0 +1,41 @@
+#!/bin/bash
+# v.2026-12-28.001
+#    F="new23-A5.sh";cd ~/;rm -f $F;wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$F;chmod +x $F;~/$F
+
+echo -e "\n\e[93mUpdate Termux\e[0m\n"
+screen -ls | grep -o "[0-9]\+\." | awk "{print }" | xargs -I {} screen -X -S {} quit
+yes | pkg update ; yes | pkg upgrade ; pkg install -y wget net-tools nano screen jq bc
+
+echo -e "\n\e[93mNEW Verus 2.3\e[0m\n"
+cd ~/
+mv ccminer ccminer22
+
+rm -f start.sh
+wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/start.sh
+chmod +x start.sh
+rm -f update.sh
+wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/update.sh
+chmod +x update.sh
+echo -e "\n\e[92mZamenjan start.sh in update.sh\e[0m\n"
+cat *.ww
+
+#echo -e "\n\e[93mPrenašam miner\e[0m\n"
+#curl -fsSL https://raw.githubusercontent.com/zzpajk/ccminer-ARM-percore/main/tools/termux-install.sh -o ~/termux-install.sh
+#chmod +x ~/termux-install.sh
+
+#echo -e "\n\e[93mInstall miner\e[0m\n"
+#cat *.ww
+#bash ~/termux-install.sh
+#cp ~/ccminer/ccminer-verus ccminer23
+#echo -e "\n\e[92m--Inštalirano--\e[0m\n"
+
+echo -e "\n\e[93mCopy new 2.3 miner\e[0m\n"
+cat *.ww
+wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A5
+mv ccminer23.A5 ccminer23
+chmod +x ccminer23
+echo -e "\n\e[92m--Inštalirano--\e[0m\n"
+
+echo -e "\n\e[92mUpdate in Start\e[0m\n"
+bash ~/update.sh
+bash ~/start.sh
