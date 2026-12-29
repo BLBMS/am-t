@@ -32,12 +32,22 @@ cat *.ww
 MODEL=$(getprop ro.product.model)
 echo -e "Device : ${MODEL}"
 cat *.ww
+cd
 
 echo -e "\n\e[93mCopy new 2.3 miner\e[0m\n"
-cond
+rm -f ccminer 23
 
-wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A5
-mv ccminer23.A5 ccminer23
+case $MODEL in
+    "SM-A520F")
+        echo " $MODEL Samsung Galaxy A5"
+        wget -o ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A5
+        ;;
+    "SM-A530F")
+        echo " $MODEL Samsung Galaxy A8"
+        wget -o ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A8
+        ;;
+esac
+
 chmod +x ccminer23
 echo -e "\n\e[92m--Inštalirano--\e[0m\n"
 
