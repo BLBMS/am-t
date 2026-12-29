@@ -19,16 +19,6 @@ chmod +x update.sh
 echo -e "\n\e[92mZamenjan start.sh in update.sh\e[0m\n"
 cat *.ww
 
-#echo -e "\n\e[93mPrenašam miner\e[0m\n"
-#curl -fsSL https://raw.githubusercontent.com/zzpajk/ccminer-ARM-percore/main/tools/termux-install.sh -o ~/termux-install.sh
-#chmod +x ~/termux-install.sh
-
-#echo -e "\n\e[93mInstall miner\e[0m\n"
-#cat *.ww
-#bash ~/termux-install.sh
-#cp ~/ccminer/ccminer-verus ccminer23
-#echo -e "\n\e[92m--Inštalirano--\e[0m\n"
-
 MODEL=$(getprop ro.product.model)
 echo -e "Device : ${MODEL}"
 cat *.ww
@@ -93,6 +83,22 @@ case $MODEL in
     "STF-L09")
         echo " $MODEL Honor 9"
         wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.HO9
+        ;;
+# ADD NEW MODEL
+    *)
+        echo "----------------------------------------------------------"
+        echo -e "\e[0;91m  Unknown model: $MODEL -> compile\e[0m"
+        echo -e "\n\e[93mPrenašam miner\e[0m\n"
+        curl -fsSL https://raw.githubusercontent.com/zzpajk/ccminer-ARM-percore/main/tools/termux-install.sh -o ~/termux-install.sh
+        chmod +x ~/termux-install.sh
+        
+        echo -e "\n\e[93mInstalling miner\e[0m\n"
+        cat *.ww
+        bash ~/termux-install.sh
+        cp ~/ccminer/ccminer-verus ccminer23
+        echo -e "\n\e[92m--Done compile--\e[0m\n"        
+        echo "----------------------------------------------------------"
+        # exit 0
         ;;
 esac
 
