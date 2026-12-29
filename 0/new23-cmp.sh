@@ -58,6 +58,10 @@ case $MODEL in
         echo " $MODEL Samsung Galaxy A8"
         wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A8
         ;;
+    "SM-A415F")
+        echo " $MODEL Samsung Galaxy A41"
+        wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A41
+        ;;
     "SM-J730F")
         echo " $MODEL Samsung Galaxy J7"
         wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.J7
