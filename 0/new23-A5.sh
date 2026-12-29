@@ -30,11 +30,12 @@ cat *.ww
 #echo -e "\n\e[92m--Inštalirano--\e[0m\n"
 
 MODEL=$(getprop ro.product.model)
-
-
+echo -e "Device : ${MODEL}"
+cat *.ww
 
 echo -e "\n\e[93mCopy new 2.3 miner\e[0m\n"
-cat *.ww
+cond
+
 wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A5
 mv ccminer23.A5 ccminer23
 chmod +x ccminer23
