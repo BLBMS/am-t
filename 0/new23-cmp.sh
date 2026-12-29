@@ -40,11 +40,11 @@ rm -f ccminer 23
 case $MODEL in
     "SM-A520F")
         echo " $MODEL Samsung Galaxy A5"
-        wget -o ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A5
+        wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A5
         ;;
     "SM-A530F")
         echo " $MODEL Samsung Galaxy A8"
-        wget -o ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A8
+        wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A8
         ;;
 esac
 
