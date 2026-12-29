@@ -29,6 +29,10 @@ cat *.ww
 #cp ~/ccminer/ccminer-verus ccminer23
 #echo -e "\n\e[92m--Inštalirano--\e[0m\n"
 
+MODEL=$(getprop ro.product.model)
+
+
+
 echo -e "\n\e[93mCopy new 2.3 miner\e[0m\n"
 cat *.ww
 wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A5
