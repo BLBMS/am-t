@@ -38,14 +38,18 @@ echo -e "\n\e[93mCopy new 2.3 miner\e[0m\n"
 rm -f ccminer 23
 
 case $MODEL in
+    "SM-G970F")
+        echo " $MODEL Samsung Galaxy S10"
+        wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.S10
+        ;;
     "SM-G960F")
         echo " $MODEL Samsung Galaxy S9"
         wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.S9
-        ;;    
+        ;;
     "SM-G950F")
         echo " $MODEL Samsung Galaxy S8"
         wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.S8
-        ;;    
+        ;;
     "SM-A520F")
         echo " $MODEL Samsung Galaxy A5"
         wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A5
@@ -54,6 +58,15 @@ case $MODEL in
         echo " $MODEL Samsung Galaxy A8"
         wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.A8
         ;;
+    "SM-J730F")
+        echo " $MODEL Samsung Galaxy J7"
+        wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.J7
+        ;;
+    "VNS-L21")
+        echo " $MODEL Huawei P9"
+        wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.P9
+        ;;
+        
 esac
 
 chmod +x ccminer23
