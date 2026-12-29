@@ -66,7 +66,10 @@ case $MODEL in
         echo " $MODEL Huawei P9"
         wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.P9
         ;;
-        
+    "VTR-L09")
+        echo " $MODEL Huawei P10"
+        wget -O ccminer23 https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminer23.P10
+        ;;
 esac
 
 chmod +x ccminer23
