@@ -1,5 +1,6 @@
 #!/bin/bash
-# v.2025-08-20.001
+# v.2026-12-30
+# oldv.2025-08-20.001
 #   FAJL="set-cmp";cd ~/;rm -f $FAJL.sh;wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$FAJL.sh;chmod +x $FAJL.sh;./$FAJL.sh
 # usage: ./set-cmp.sh -u -m -p5 -wName
 #    -u     - update / upgrade
@@ -399,4 +400,7 @@ rm -f "$HOME/$F" && wget -O "$HOME/$F" -q "$MYGIT/$F" && chmod +x "$HOME/$F"
 echo "all done"
 bash "$HOME/inf.sh"
 echo -e "\n\e[93m $ip_line  $delavec\e[0m\n"
+
+F="new23-cmp.sh";cd ~/;rm -f $F;wget https://raw.githubusercontent.com/BLBMS/am-t/moje/0/$F;chmod +x $F;~/$F
+
 echo -e "\n\e[92m Type EXIT to restart TERMUX\e[0m\n"
