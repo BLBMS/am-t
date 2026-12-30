@@ -219,7 +219,7 @@ echo -e "Android release      : \e[0;93m$ANDROID\e[0m"
 cd ~/
 echo -e "\e[0;92m"
 rm -f ccminer*.compiled
-case $MODEL in
+case $MODELXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX in
     "SM-G950F")
         echo " $MODEL Samsung Galaxy S8"
         #wget -q https://raw.githubusercontent.com/BLBMS/am-t/moje/0/ccminerS8.compiled
@@ -369,8 +369,8 @@ case $MODEL in
         # exit 0
         ;;
 esac
-chmod +x ccminer
-echo -e "\n\e[93m CCminer copied \e[0m" # -----------------------------------------------
+#chmod +x ccminer
+#echo -e "\n\e[93m CCminer copied \e[0m" # -----------------------------------------------
 cd ~/
 echo "set tabsize 4" > "$HOME/.nanorc"
 cd ~/
