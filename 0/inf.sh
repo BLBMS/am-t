@@ -62,6 +62,7 @@ fi
 # Podatki
 BUILD_REL=$(getprop ro.build.version.release)
 BUILD_INC=$(getprop ro.build.version.incremental)
+BIT_INC="${BUILD_INC: -5:1}"
 CSC=$(getprop ro.csc.sales_code)
 COUNTRY=$(getprop ro.csc.country_code)
 OPERATOR=$(getprop ro.csc.operator)
@@ -83,20 +84,20 @@ disk_free=$(df -h /data | awk 'NR==2 {print $4}')
 disk_usage=$(df -h /data | awk 'NR==2 {print $5}')
 
 # Izpis
-echo -e "${CLR}=============================================${RST}"
-echo -e "ROM type        : ${CLR}${ROM}${RST}"
-echo -e "Android/Build   : ${CLR}${BUILD_REL} / ${BUILD_INC}${RST}"
-echo -e "CSC/Country     : ${CLR}${CSC:-"-"} / ${COUNTRY}${RST}"
-echo -e "Local/Operator  : ${CLR}${LOCALE} / ${OPERATOR}${RST}"
-echo -e "Codename/Device : ${CLR}${DEVICE} / ${MODEL}${RST}"
-echo -e "Build Finger    : ${CLR}${FINGERPRINT}${RST}"
-echo -e "${CLR}=============================================${RST}"
-echo -e "DISK Total/Free : ${CLR}${disk_total} / ${disk_free}${RST}"
-echo -e "DISK Used/Usage : ${CLR}${disk_used} / ${disk_usage}${RST}"
-echo -e "${CLR}=============================================${RST}"
-echo -e "MEM Total/Free  : ${CLR}${mem_total} / ${mem_free}${RST}"
-echo -e "MEM Used/Avalbl : ${CLR}${mem_used} / ${mem_available}${RST}"
-echo -e "${CLR}=============================================${RST}"
+echo -e "${CLR}===============================================${RST}"
+echo -e "ROM type          : ${CLR}${ROM}${RST}"
+echo -e "Android/Build/Bit : ${CLR}${BUILD_REL} / ${BUILD_INC} / ${BIT_INC}${RST}"
+echo -e "CSC/Country       : ${CLR}${CSC:-"-"} / ${COUNTRY}${RST}"
+echo -e "Local/Operator    : ${CLR}${LOCALE} / ${OPERATOR}${RST}"
+echo -e "Codename/Device   : ${CLR}${DEVICE} / ${MODEL}${RST}"
+echo -e "Build Finger      : ${CLR}${FINGERPRINT}${RST}"
+echo -e "${CLR}===============================================${RST}"
+echo -e "DISK Total/Free   : ${CLR}${disk_total} / ${disk_free}${RST}"
+echo -e "DISK Used/Usage   : ${CLR}${disk_used} / ${disk_usage}${RST}"
+echo -e "${CLR}===============================================${RST}"
+echo -e "MEM Total/Free    : ${CLR}${mem_total} / ${mem_free}${RST}"
+echo -e "MEM Used/Avalbl   : ${CLR}${mem_used} / ${mem_available}${RST}"
+echo -e "${CLR}===============================================${RST}"
 
 for i in {0..7}; do
   echo "CPU$i: $(cat /sys/devices/system/cpu/cpu$i/cpufreq/scaling_cur_freq 2>/dev/null || echo "Ni podatka")"
