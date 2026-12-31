@@ -258,7 +258,7 @@ while true; do
                     echo -e "\e[0;91mconfig build failed - keeping current setup\e[0m"
                 fi
             else
-                echo -e "\e[93mpool unchanged: \e[92m$NEW_NAME1\e[0m"
+                # echo -e "\e[93mpool unchanged: \e[92m$NEW_NAME1\e[0m"
             fi
         else
             echo -e "\e[0;91mFailed to load pool.json - skip pool check\e[0m"
