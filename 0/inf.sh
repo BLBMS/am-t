@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-31.007
+# v.2026-12-31.008
 # by blbMS
 
 # Barve
@@ -72,7 +72,14 @@ MODEL=$(getprop ro.product.model)
 DEVICE=$(getprop ro.product.device)
 FINGERPRINT=$(getprop ro.build.fingerprint | cut -d'/' -f1)
 
-
+BOOT_L=$(getprop ro.bootloader)
+BOOT_F=$(getprop ro.boot.flash.locked)
+BOOT_V=$(getprop ro.boot.verifiedbootstate)
+if su -c id 2>&1 | grep -q "No su program found"; then
+    ROOT="no root"
+else
+    ROOT="root"
+fi
 
 mem_total=$(free -h | grep Mem | awk '{print $2}')
 mem_used=$(free -h | grep Mem | awk '{print $3}')
@@ -92,6 +99,9 @@ echo -e "CSC/Country       : ${CLR}${CSC:-"-"} / ${COUNTRY}${RST}"
 echo -e "Local/Operator    : ${CLR}${LOCALE} / ${OPERATOR}${RST}"
 echo -e "Codename/Device   : ${CLR}${DEVICE} / ${MODEL}${RST}"
 echo -e "Build Finger      : ${CLR}${FINGERPRINT}${RST}"
+echo -e "${CLR}===============================================${RST}"
+echo -e "BootLoader/Verify : ${CLR}${BOOT_L} / ${BOOT_V}${RST}"
+echo -e "Boot Flash/ROOT   : ${CLR}${BOOT_F} / ${ROOT}${RST}"
 echo -e "${CLR}===============================================${RST}"
 echo -e "DISK Total/Free   : ${CLR}${disk_total} / ${disk_free}${RST}"
 echo -e "DISK Used/Usage   : ${CLR}${disk_used} / ${disk_usage}${RST}"
