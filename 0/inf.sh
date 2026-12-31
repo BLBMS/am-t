@@ -127,13 +127,13 @@ for ((i = 0; i < num_cpus; i++)); do
     fi
 done
 
-ARMV80=" cortex-a34 cortex-a35 cortex-a53 cortex-a57 cortex-a72 cortex-a73 exynos-m1 exynos-m2 "
-ARMV81=" thunder-x2 "
-ARMV82=" cortex-a55 cortex-a75 cortex-a76 cortex-a77 cortex-a78 cortex-x1 neoverse-n1 cortex-a65 cortex-a65ae cortex-a76ae cortex-a67c cortex-x1c exynos-m3 exynos-m4 exynos-m5 "
-ARMV83=" thunder-x3 "
-ARMV84=" neoverse-v1 neoverse-n2 "
-ARMV85=" apple-m2 "
-ARMV89=" cortex-a510 cortex-a710 cortex-a715 cortex-x2 cortex-x3 cortex-x4 cortex-v2 "
+#ARMV80=" cortex-a34 cortex-a35 cortex-a53 cortex-a57 cortex-a72 cortex-a73 exynos-m1 exynos-m2 "
+#ARMV81=" thunder-x2 "
+#ARMV82=" cortex-a55 cortex-a75 cortex-a76 cortex-a77 cortex-a78 cortex-x1 neoverse-n1 cortex-a65 cortex-a65ae cortex-a76ae cortex-a67c cortex-x1c exynos-m3 exynos-m4 exynos-m5 "
+#ARMV83=" thunder-x3 "
+#ARMV84=" neoverse-v1 neoverse-n2 "
+#ARMV85=" apple-m2 "
+#ARMV89=" cortex-a510 cortex-a710 cortex-a715 cortex-x2 cortex-x3 cortex-x4 cortex-v2 "
 #check_match() {
 #    local cpu_var="CPU$1"
 #    local cpu_value="${!cpu_var}"
