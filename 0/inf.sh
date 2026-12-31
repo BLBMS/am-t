@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-09
+# v.2026-12-31
 # by blbMS
 
 ifconfig_out=$(ifconfig)
@@ -132,27 +132,28 @@ ARMV83=" thunder-x3 "
 ARMV84=" neoverse-v1 neoverse-n2 "
 ARMV85=" apple-m2 "
 ARMV89=" cortex-a510 cortex-a710 cortex-a715 cortex-x2 cortex-x3 cortex-x4 cortex-v2 "
-check_match() {
-    local cpu_var="CPU$1"
-    local cpu_value="${!cpu_var}"
-    for j in {0..5} 9; do
-        local armv_var_p="armv8.$j"
-        local armv_var="ARMV8$j"
-        for value in ${!armv_var}; do
-            if [ "$cpu_value" = "$value" ]; then
-                echo -e "\e[0;92m$cpu_var: $cpu_value is part of ARM family: $armv_var_p\e[0m"
-            ARCH=$armv_var_p   
-            fi
-        done
-    done
-}
+#check_match() {
+#    local cpu_var="CPU$1"
+#    local cpu_value="${!cpu_var}"
+#    for j in {0..5} 9; do
+#        local armv_var_p="armv8.$j"
+#        local armv_var="ARMV8$j"
+#        for value in ${!armv_var}; do
+#            if [ "$cpu_value" = "$value" ]; then
+#                #echo -e "\e[0;92m$cpu_var: $cpu_value is part of ARM family: $armv_var_p\e[0m"
+#                echo -e "\e[0;92m$cpu_var: $cpu_value\e[0m"
+#            ARCH=$armv_var_p   
+#            fi
+#        done
+#    done
+#}
 
-for i in $(seq 0 $((num_cpus - 1))); do
-    check_match $i
-done
-if [[ "$ARCH" = "armv8.0" ]]; then
-    ARCH="armv8"
-fi
-echo -e "\n\e[0;97mARCH=-march=$ARCH-a+crypto"
-echo -e "CORE=$CORE\e[0m\n"
-
+#for i in $(seq 0 $((num_cpus - 1))); do
+#    check_match $i
+#done
+#if [[ "$ARCH" = "armv8.0" ]]; then
+#    ARCH="armv8"
+#fi
+#echo -e "\n\e[0;97mARCH=-march=$ARCH-a+crypto"
+#echo -e "CORE=$CORE\e[0m\n"
+    
