@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-31.008
+# v.2026-12-31.009
 # by blbMS
 
 # Barve
@@ -73,8 +73,15 @@ DEVICE=$(getprop ro.product.device)
 FINGERPRINT=$(getprop ro.build.fingerprint | cut -d'/' -f1)
 
 BOOT_L=$(getprop ro.bootloader)
-BOOT_F=$(getprop ro.boot.flash.locked)
+BOOTFLASH=$(getprop ro.boot.flash.locked)
 BOOT_V=$(getprop ro.boot.verifiedbootstate)
+
+case "$BOOTFLASH" in
+    0) BOOT_F="unlocked" ;;
+    1) BOOT_F="locked" ;;
+    *) BOOT_F="unknown ($BOOTFLASH)" ;;
+esac
+
 if su -c id 2>&1 | grep -q "No su program found"; then
     ROOT="no root"
 else
