@@ -117,11 +117,13 @@ for ((i = 0; i < num_cpus; i++)); do
     COREy="${cpus[i]}"
     eval "CPU$((i))=\"${cpus[i]}\""
     if [[ " $MTUNE " =~ " $COREy " ]]; then
-        echo -e "\e[0;92mCORE: CPU$i: \"$COREy\" IS in the MTUNE database\e[0m"
+        # echo -e "\e[0;92mCORE: CPU$i: \"$COREy\" IS in the MTUNE database\e[0m"
+        echo -e "\e[0;92mCORE: CPU$i: \"$COREy\"\e[0m"
         COREx="-mtune=${cpus[i]} "
         CORE="$CORE$COREx"        
     else
-        echo -e "\e[0;91mCORE: CPU$i: \"$COREy\" NOT in the MTUNE database\e[0m"
+        # echo -e "\e[0;91mCORE: CPU$i: \"$COREy\" NOT in the MTUNE database\e[0m"
+        echo -e "\e[0;91mCORE: CPU$i: \"$COREy\"\e[0m"
     fi
 done
 
