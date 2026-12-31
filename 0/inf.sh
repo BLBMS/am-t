@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-31.003
+# v.2026-12-31.004
 # by blbMS
 
 ifconfig_out=$(ifconfig)
@@ -109,6 +109,40 @@ cortex-a75 cortex-a76 cortex-a76ae cortex-a77 cortex-a78 cortex-a78c cortex-r82 
 falkor generic kryo neoverse-512tvb neoverse-e1 neoverse-n1 neoverse-n2 neoverse-v1 neoverse-v2 saphira thunderx thunderx2t99 thunderx3t110 thunderxt81 \
 thunderxt83 thunderxt88 tsv110 "
 
+output=$(lscpu | grep "Model name:" | awk -F ': ' '{print $2}' | tr -d ' ' | tr '[:upper:]' '[:lower:]')
+IFS=$'\n' read -rd '' -a cpus <<< "$output"
+num_cpus="${#cpus[@]}"
+
+CORE=""
+CPU_INDEX=0
+
+for ((i = 0; i < num_cpus; i++)); do
+    COREy="${cpus[i]}"
+    eval "CPU$((i))=\"${cpus[i]}\""
+
+    if [[ " $MTUNE " =~ " $COREy " ]]; then
+        echo -e "\e[0;92mCORE $i: \"$COREy\"\e[0m"
+
+        COREx="-mtune=${cpus[i]} "
+        CORE="$CORE$COREx"
+
+        # Izpiši frekvence vseh jeder tega tipa
+        for ((j = 0; j < 8; j++)); do
+            CPU_PATH="/sys/devices/system/cpu/cpu$j/cpufreq"
+            [ -d "$CPU_PATH" ] || continue
+
+            CPU_TYPE=$(cat "$CPU_PATH/cpuinfo_max_freq" 2>/dev/null)
+
+            # Razvrščanje po skupinah jeder
+            if [[ "$COREy" == "cortex-a55" && "$j" -le 3 ]] ||
+               [[ "$COREy" == "exynos-m3" && "$j" -ge 4 ]]; then
+                echo "CPU$j: $(cat "$CPU_PATH/scaling_cur_freq" 2>/dev/null || echo "Ni podatka")"
+            fi
+        done
+    fi
+done
+
+exit
 output=$(lscpu | grep "Model name:" | awk -F ': ' '{print $2}' | tr -d ' ' | tr '[:upper:]' '[:lower:]')
 IFS=$'\n' read -rd '' -a cpus <<< "$output"
 num_cpus="${#cpus[@]}"
