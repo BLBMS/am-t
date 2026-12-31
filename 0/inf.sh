@@ -1,5 +1,5 @@
 #!/bin/bash
-# v.2026-12-31.005
+# v.2026-12-31.006
 # by blbMS
 
 ifconfig_out=$(ifconfig)
@@ -8,15 +8,14 @@ zzz=$(echo "$ip_line" | cut -d'.' -f3)
 yyy=$(echo "$ip_line" | cut -d'.' -f4)
 last_digit_zzz=$(echo "$zzz" | rev | cut -c1)
 phone_ip="${last_digit_zzz}.${yyy}"
-echo -e "\nIP   = \e[92m$ip_line\e[0m"
-echo -e "\nIP ID= \e[92m$phone_ip\e[0m"
-echo "done"
+echo -e "\nIP     = \e[92m$ip_line\e[0m"
+echo -e "IP ID  = \e[92m$phone_ip\e[0m"
 
 for datoteka in ~/*.ww; do
     if [ -e "$datoteka" ]; then
         ime_iz_datoteke=$(basename "$datoteka")
         delavec=${ime_iz_datoteke%.ww}
-        echo -e "\e[92mWorker= $delavec\e[0m"
+        echo -e "\e[92mWorker = $delavec\e[0m"
     fi
 done
 
