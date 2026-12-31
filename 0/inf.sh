@@ -1,31 +1,33 @@
 #!/bin/bash
-# v.2026-12-31.006
+# v.2026-12-31.007
 # by blbMS
 
+# Barve
+GRN='\e[0;92m'
+YEL='\e[0;93m'
+BLU='\e[1;94m'
+RED='\e[1;91m'
+RST='\e[0m'
+
+echo -e "${YEL}===============================================${RST}"
 ifconfig_out=$(ifconfig)
 ip_line=$(echo "$ifconfig_out" | grep 'inet 192' | awk '{print $2}')
 zzz=$(echo "$ip_line" | cut -d'.' -f3)
 yyy=$(echo "$ip_line" | cut -d'.' -f4)
 last_digit_zzz=$(echo "$zzz" | rev | cut -c1)
 phone_ip="${last_digit_zzz}.${yyy}"
-echo -e "\nIP     = \e[92m$ip_line\e[0m"
-echo -e "IP ID  = \e[92m$phone_ip\e[0m"
+echo -e "\nIP     = ${YEL}${ip_line}${RST}"
+echo -e "IP ID  = ${YEL}${phone_ip}${RST}"
 
 for datoteka in ~/*.ww; do
     if [ -e "$datoteka" ]; then
         ime_iz_datoteke=$(basename "$datoteka")
         delavec=${ime_iz_datoteke%.ww}
-        echo -e "\e[92mWorker = $delavec\e[0m"
+        echo -e "Worker = ${YEL}${delavec}${RST}"
     fi
 done
 
 # Detect LineageOS
-# Barve
-GRN='\e[0;92m'
-BLU='\e[1;94m'
-RED='\e[1;91m'
-RST='\e[0m'
-
 # Zaznaj OS
 MANUF=$(getprop ro.product.manufacturer | tr '[:upper:]' '[:lower:]')
 ROM=""
